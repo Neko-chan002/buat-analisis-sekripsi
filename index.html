@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neko-chan - Asisten Analisis Statistik Kuesioner</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f3ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- External JS Libraries (CDN) -->
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (Excel Read/Write) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js"></script>
+  <!-- html2pdf.js (PDF generation) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 w-full glass dark:glass border-b border-gray-200 dark:border-gray-800 shadow-sm px-6 py-4 flex items-center justify-between no-print">
+    <div class="flex items-center space-x-3">
+      <div class="relative w-11 h-11 rounded-xl overflow-hidden border-2 border-indigo-500/30 shadow-md shadow-indigo-500/10 hover:scale-105 transition-transform duration-200">
+        <img src="img/logo.jpg" alt="neko-chan logo" class="w-full h-full object-cover">
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent font-display leading-tight">neko-chan</h1>
+        <p class="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Asisten Statistik & Validasi Data Kuesioner</p>
+      </div>
+    </div>
+
+    <!-- Theme Toggle and Info -->
+    <div class="flex items-center space-x-4">
+      <div class="hidden md:flex items-center space-x-2 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-full px-3.5 py-1.5 text-xs text-gray-600 dark:text-gray-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Local Processing - Aman Tanpa Cloud</span>
+      </div>
+
+      <!-- Theme Button -->
+      <button id="theme-toggle" class="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-900 hover:bg-gray-200 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800 transition-colors duration-150">
+        <!-- Sun Icon -->
+        <svg id="theme-sun" class="w-5 h-5 text-amber-500 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m2.828-9.9a5 5 0 11-7.07 7.07l.707-.707" /></svg>
+        <!-- Moon Icon -->
+        <svg id="theme-moon" class="w-5 h-5 text-indigo-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar & Content Wrapper -->
+  <div class="flex-1 flex flex-col md:flex-row min-h-0 w-full">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 p-4 flex flex-col space-y-2 no-print shrink-0">
+      <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-2">Navigasi Utama</div>
+      
+      <button data-tab="dashboard" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium shadow-md shadow-indigo-500/20 transition-all duration-150">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" /></svg>
+        <span>Dashboard</span>
+      </button>
+      
+      <button data-tab="input" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <span>Editor Data Grid</span>
+      </button>
+
+      <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mt-4 mb-2">Analisis Skripsi</div>
+
+      <button data-tab="desc" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+        <span>Statistik Deskriptif</span>
+      </button>
+      
+      <button data-tab="instrumen" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+        <span>Uji Validitas & Reliabel</span>
+      </button>
+
+      <button data-tab="prasyarat" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        <span>Uji Prasyarat Analisis</span>
+      </button>
+
+      <button data-tab="hypothesis" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+        <span>Uji Hipotesis (Regresi)</span>
+      </button>
+
+      <button data-tab="crosstab" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+        <span>Tabulasi Silang (Demo)</span>
+      </button>
+
+      <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mt-4 mb-2">Dokumentasi</div>
+
+      <button data-tab="laporan" class="tab-btn flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-800/40 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        <span>Unduh Laporan PDF</span>
+      </button>
+    </aside>
+
+    <!-- Main Working Area -->
+    <main class="flex-1 p-6 md:p-8 overflow-y-auto no-print">
+      
+      <!-- PAGE 1: DASHBOARD -->
+      <section id="page-dashboard" class="page-view space-y-6 animate-fade-in">
+        
+        <!-- Welcome Banner -->
+        <div class="p-6 md:p-8 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-xl shadow-indigo-500/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
+          <div class="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full blur-xl pointer-events-none"></div>
+          <div class="space-y-2 max-w-xl relative z-10">
+            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight font-display">Selamat Datang di neko-chan</h2>
+            <p class="text-sm text-indigo-100/90 leading-relaxed">
+              Olah data Bab 4 skripsi Anda dengan mudah dan cepat. Masukkan tanggapan kuesioner berskala Likert untuk menghitung secara instan statistik deskriptif, validitas item, reliabilitas Cronbach, serta normalitas residual dan regresi linear berganda.
+            </p>
+          </div>
+          <button onclick="switchTab('input')" class="px-5 py-2.5 bg-white text-purple-600 font-semibold text-sm rounded-xl hover:bg-indigo-50 hover:scale-[1.02] shadow-lg shadow-black/10 transition-all duration-150 relative z-10">
+            Mulai Input Data
+          </button>
+        </div>
+
+        <!-- Dynamic Counter Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex items-center space-x-4">
+            <div class="p-3 bg-blue-500/10 text-blue-500 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Jumlah Responden (N)</p>
+              <h3 id="dash-count-respondents" class="text-2xl font-bold font-mono text-gray-800 dark:text-white mt-1">0</h3>
+            </div>
+          </div>
+          
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex items-center space-x-4">
+            <div class="p-3 bg-emerald-500/10 text-emerald-500 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Instrumen X1</p>
+              <h3 id="dash-x1-items" class="text-lg font-bold text-gray-800 dark:text-white mt-1">0 Item</h3>
+              <p id="dash-x1-label" class="text-[10px] text-gray-400 truncate max-w-[150px]"></p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex items-center space-x-4">
+            <div class="p-3 bg-indigo-500/10 text-indigo-500 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Instrumen X2</p>
+              <h3 id="dash-x2-items" class="text-lg font-bold text-gray-800 dark:text-white mt-1">0 Item</h3>
+              <p id="dash-x2-label" class="text-[10px] text-gray-400 truncate max-w-[150px]"></p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 flex items-center space-x-4">
+            <div class="p-3 bg-violet-500/10 text-violet-500 rounded-xl">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Instrumen Y</p>
+              <h3 id="dash-y-items" class="text-lg font-bold text-gray-800 dark:text-white mt-1">0 Item</h3>
+              <p id="dash-y-label" class="text-[10px] text-gray-400 truncate max-w-[150px]"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuration Settings and Upload Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Settings Panel -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-4 lg:col-span-2">
+            <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
+              <h3 class="text-base font-bold text-gray-800 dark:text-white flex items-center">
+                <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Pengaturan Nama & Jumlah Item Variabel
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- X1 Config -->
+              <div class="space-y-2 p-3 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800/80">
+                <label class="text-xs font-semibold text-blue-500 uppercase tracking-wider">Variabel X1 (Bebas)</label>
+                <input id="set-x1-name" type="text" class="w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:border-blue-500 outline-none" placeholder="Kecerdasan Emosional">
+                <div class="pt-1">
+                  <label class="text-[10px] text-gray-500 dark:text-gray-400 block mb-1">Jumlah Butir Item</label>
+                  <input id="set-x1-items" type="number" min="1" max="50" class="w-full px-3 py-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-blue-500 font-mono">
+                </div>
+              </div>
+              
+              <!-- X2 Config -->
+              <div class="space-y-2 p-3 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800/80">
+                <label class="text-xs font-semibold text-indigo-500 uppercase tracking-wider">Variabel X2 (Bebas)</label>
+                <input id="set-x2-name" type="text" class="w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:border-blue-500 outline-none" placeholder="Empati">
+                <div class="pt-1">
+                  <label class="text-[10px] text-gray-500 dark:text-gray-400 block mb-1">Jumlah Butir Item</label>
+                  <input id="set-x2-items" type="number" min="1" max="50" class="w-full px-3 py-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-blue-500 font-mono">
+                </div>
+              </div>
+
+              <!-- Y Config -->
+              <div class="space-y-2 p-3 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800/80">
+                <label class="text-xs font-semibold text-emerald-500 uppercase tracking-wider">Variabel Y (Terikat)</label>
+                <input id="set-y-name" type="text" class="w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:border-blue-500 outline-none" placeholder="Forgiveness">
+                <div class="pt-1">
+                  <label class="text-[10px] text-gray-500 dark:text-gray-400 block mb-1">Jumlah Butir Item</label>
+                  <input id="set-y-items" type="number" min="1" max="50" class="w-full px-3 py-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-blue-500 font-mono">
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex justify-end pt-2">
+              <button id="btn-apply-settings" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-md shadow-blue-600/10 transition-all duration-150">
+                Terapkan Perubahan
+              </button>
+            </div>
+          </div>
+
+          <!-- File Upload Panel -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-4 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-gray-800 dark:text-white flex items-center mb-3">
+                <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                Unggah File Data Mentah
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                Punya data kuesioner dari Google Form / Excel? <strong>Unggah langsung di sini!</strong> Sistem akan otomatis mendeteksi kolom demografi (Nama/Gender/Usia), membuang kolom tanggal, dan langsung membagi sisa kolom pertanyaan menjadi 3 variabel secara otomatis (X1, X2, Y). Tidak perlu ubah nama kolom!
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <label class="block">
+                <span class="sr-only">Pilih File</span>
+                <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-gray-500 dark:text-gray-400
+                  file:mr-4 file:py-2.5 file:px-4
+                  file:rounded-xl file:border-0
+                  file:text-xs file:font-semibold
+                  file:bg-indigo-50 file:text-indigo-600
+                  dark:file:bg-indigo-950/35 dark:file:text-indigo-400
+                  hover:file:bg-indigo-100 cursor-pointer" />
+              </label>
+              <button id="btn-download-template" class="w-full text-center text-xs font-semibold text-indigo-500 hover:text-indigo-600 py-1.5 rounded-lg border border-dashed border-indigo-200 dark:border-indigo-900 hover:bg-indigo-50/20 transition-all font-sans">
+                Unduh Template Contoh Kuesioner
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Descriptive Score Quick Summary -->
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+          <h3 class="text-base font-bold text-gray-800 dark:text-white mb-4">Rata-rata Skor Penelitian Saat Ini</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- X1 Average -->
+            <div class="p-4 bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/10 rounded-xl text-center">
+              <span id="lbl-x1-name" class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-1">Kecerdasan Emosional (X1)</span>
+              <div class="text-3xl font-extrabold font-mono text-blue-700 dark:text-blue-300" id="dash-mean-x1">-</div>
+              <span class="text-[10px] text-gray-400 block mt-1">Skor Rata-rata Responden</span>
+            </div>
+            
+            <!-- X2 Average -->
+            <div class="p-4 bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/10 rounded-xl text-center">
+              <span id="lbl-x2-name" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block mb-1">Empati (X2)</span>
+              <div class="text-3xl font-extrabold font-mono text-indigo-700 dark:text-indigo-300" id="dash-mean-x2">-</div>
+              <span class="text-[10px] text-gray-400 block mt-1">Skor Rata-rata Responden</span>
+            </div>
+
+            <!-- Y Average -->
+            <div class="p-4 bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/10 rounded-xl text-center">
+              <span id="lbl-y-name" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">Forgiveness (Y)</span>
+              <div class="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-300" id="dash-mean-y">-</div>
+              <span class="text-[10px] text-gray-400 block mt-1">Skor Rata-rata Responden</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instructions card -->
+        <div class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 flex items-start space-x-3">
+          <div class="p-2 bg-indigo-500/10 text-indigo-500 rounded-xl mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+          <div class="text-xs space-y-1">
+            <h4 class="font-bold text-gray-800 dark:text-gray-200">Panduan Langkah Analisis Data:</h4>
+            <ol class="list-decimal pl-4 space-y-1 text-gray-500 dark:text-gray-400">
+              <li>Sesuaikan nama variabel dan jumlah item kuesioner Anda di panel kiri atas.</li>
+              <li>Buka tab <strong>Editor Data Grid</strong> untuk mengetik skor secara manual (skala 1-5), memuat dataset contoh, atau mengunggah data dari Excel/CSV.</li>
+              <li>Kunjungi tab analisis (Deskriptif, Instrumen, Prasyarat, Hipotesis, Crosstab) untuk mengamati hasil dan grafik secara otomatis.</li>
+              <li>Unduh berkas excel lengkap atau laporan format resmi Bab 4 skripsi di tab <strong>Unduh Laporan PDF</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 2: SPREADSHEET EDITOR -->
+      <section id="page-input" class="page-view space-y-6 hidden animate-fade-in">
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 dark:border-gray-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-gray-800 dark:text-white">Editor Lembar Kerja Data Responden</h2>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Masukkan nilai mentah jawaban responden (skala 1 - 5) untuk setiap item kuesioner.</p>
+            </div>
+            
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btn-add-row" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center transition-all">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                Tambah Responden
+              </button>
+              
+              <button id="btn-load-sample" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center transition-all">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18" /></svg>
+                Muat Data Contoh (N=30)
+              </button>
+
+              <button id="btn-clear-data" class="px-3 py-2 bg-red-600/10 hover:bg-red-600 text-red-600 hover:text-white border border-red-500/20 rounded-xl text-xs font-semibold flex items-center transition-all">
+                Hapus Semua Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Spreadsheet Scrollable Wrapper -->
+          <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800 max-h-[500px]">
+            <table class="w-full border-collapse select-none min-w-max">
+              <thead id="data-table-head" class="bg-gray-50 dark:bg-gray-800 sticky top-0 z-20">
+                <!-- Dynamic Header columns -->
+              </thead>
+              <tbody id="data-table-body" class="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900 font-mono">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="text-[10px] text-gray-400 italic">
+            * Tekan Tab untuk berpindah antar sel item kuesioner. Hanya masukkan angka bulat dari 1 sampai 5. Total skor Σ akan terhitung otomatis di kolom berwarna.
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: STATISTIK DESKRIPTIF -->
+      <section id="page-desc" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <!-- Warning Empty Data -->
+        <div id="desc-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="desc-content" class="space-y-6 hidden">
+          <!-- Summary Table -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-gray-800 dark:text-white mb-4">Statistik Deskriptif Variabel Penelitian</h3>
+            <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-800">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 dark:bg-gray-800/60 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-gray-800">
+                    <th class="px-6 py-3.5 text-left">Variabel Penelitian</th>
+                    <th class="px-6 py-3.5 text-center">N</th>
+                    <th class="px-6 py-3.5 text-center">Rata-rata (Mean)</th>
+                    <th class="px-6 py-3.5 text-center">Simpangan Baku (SD)</th>
+                    <th class="px-6 py-3.5 text-center">Minimum</th>
+                    <th class="px-6 py-3.5 text-center">Maksimum</th>
+                  </tr>
+                </thead>
+                <tbody id="desc-table-body" class="divide-y divide-gray-100 dark:divide-gray-800">
+                  <!-- Descriptive statistics rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Categorization Section with Toggle -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 dark:border-gray-800 pb-4">
+              <div>
+                <h3 class="text-base font-bold text-gray-800 dark:text-white">Kategorisasi Skor Responden (Tinggi, Sedang, Rendah)</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Distribusi pengelompokan tingkat capaian skor responden.</p>
+              </div>
+
+              <!-- Categorization Method Selector -->
+              <div class="inline-flex rounded-lg shadow-sm">
+                <button id="norma-teoretik-btn" class="px-4 py-2 text-sm font-semibold rounded-l-lg bg-blue-600 text-white">
+                  Norma Teoretik (Ideal)
+                </button>
+                <button id="norma-empirik-btn" class="px-4 py-2 text-sm font-semibold rounded-r-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                  Norma Empirik (Kelompok)
+                </button>
+              </div>
+            </div>
+
+            <!-- Info Message Box -->
+            <div class="p-3 bg-blue-500/5 border border-blue-500/10 rounded-xl text-xs text-blue-600 dark:text-blue-400">
+              💡 <strong>Norma Teoretik</strong> membagi rentang skor berdasarkan batas teoritis nilai kuesioner (ideal mean & SD). Cocok untuk melihat capaian mutlak. 
+              <strong>Norma Empirik</strong> membaginya berdasarkan rata-rata & SD asli responden di lapangan. Cocok untuk perbandingan relatif antar kelompok.
+            </div>
+
+            <!-- Grid Categorization Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div id="desc-card-x1" class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/20"></div>
+              <div id="desc-card-x2" class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/20"></div>
+              <div id="desc-card-y" class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/20"></div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col justify-between h-72">
+                <h5 class="text-xs font-semibold text-center text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2" id="lbl-desc-x1"></h5>
+                <div class="relative flex-1 min-h-0">
+                  <canvas id="chart-desc-x1"></canvas>
+                </div>
+              </div>
+              <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col justify-between h-72">
+                <h5 class="text-xs font-semibold text-center text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2" id="lbl-desc-x2"></h5>
+                <div class="relative flex-1 min-h-0">
+                  <canvas id="chart-desc-x2"></canvas>
+                </div>
+              </div>
+              <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col justify-between h-72">
+                <h5 class="text-xs font-semibold text-center text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2" id="lbl-desc-y"></h5>
+                <div class="relative flex-1 min-h-0">
+                  <canvas id="chart-desc-y"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 4: INSTRUMENT TESTING -->
+      <section id="page-instrumen" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <div id="instrumen-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="instrumen-content" class="space-y-6 hidden">
+          
+          <!-- Reliability Summary Banner -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-gray-800 dark:text-white mb-4">Ringkasan Uji Reliabilitas (Cronbach's Alpha)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div id="rel-summary-x1"></div>
+              <div id="rel-summary-x2"></div>
+              <div id="rel-summary-y"></div>
+            </div>
+            <p class="text-xs text-gray-400 italic mt-4">
+              * Menurut Nunnally (1978), instrumen penelitian kuesioner berskala Likert dinyatakan memiliki tingkat reliabilitas yang memadai jika nilai Cronbach's Alpha &gt; 0.60.
+            </p>
+          </div>
+
+          <!-- Validity Tables Container -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-gray-800 dark:text-white mb-2">Uji Validitas Butir Pertanyaan (Korelasi Pearson Product Moment)</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">Membandingkan korelasi item dengan total skor ($r_{hitung}$) dengan batas kritis ($r_{tabel}$).</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- X1 Validity -->
+              <div class="space-y-3">
+                <h4 id="lbl-inst-x1" class="text-xs font-bold text-blue-500 uppercase border-b border-gray-100 dark:border-gray-800 pb-2"></h4>
+                <div class="overflow-y-auto max-h-[300px] border border-gray-100 dark:border-gray-800 rounded-xl">
+                  <table class="w-full border-collapse">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-[10px] uppercase font-bold text-gray-500 sticky top-0">
+                      <tr>
+                        <th class="px-4 py-2 text-center">Butir</th>
+                        <th class="px-4 py-2 text-center">r-Hitung</th>
+                        <th class="px-4 py-2 text-center">r-Tabel</th>
+                        <th class="px-4 py-2 text-center">Sig.</th>
+                        <th class="px-4 py-2 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="val-table-x1-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- X2 Validity -->
+              <div class="space-y-3">
+                <h4 id="lbl-inst-x2" class="text-xs font-bold text-indigo-500 uppercase border-b border-gray-100 dark:border-gray-800 pb-2"></h4>
+                <div class="overflow-y-auto max-h-[300px] border border-gray-100 dark:border-gray-800 rounded-xl">
+                  <table class="w-full border-collapse">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-[10px] uppercase font-bold text-gray-500 sticky top-0">
+                      <tr>
+                        <th class="px-4 py-2 text-center">Butir</th>
+                        <th class="px-4 py-2 text-center">r-Hitung</th>
+                        <th class="px-4 py-2 text-center">r-Tabel</th>
+                        <th class="px-4 py-2 text-center">Sig.</th>
+                        <th class="px-4 py-2 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="val-table-x2-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Y Validity -->
+              <div class="space-y-3">
+                <h4 id="lbl-inst-y" class="text-xs font-bold text-emerald-500 uppercase border-b border-gray-100 dark:border-gray-800 pb-2"></h4>
+                <div class="overflow-y-auto max-h-[300px] border border-gray-100 dark:border-gray-800 rounded-xl">
+                  <table class="w-full border-collapse">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-[10px] uppercase font-bold text-gray-500 sticky top-0">
+                      <tr>
+                        <th class="px-4 py-2 text-center">Butir</th>
+                        <th class="px-4 py-2 text-center">r-Hitung</th>
+                        <th class="px-4 py-2 text-center">r-Tabel</th>
+                        <th class="px-4 py-2 text-center">Sig.</th>
+                        <th class="px-4 py-2 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="val-table-y-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 5: ANALYSIS PREREQUISITES -->
+      <section id="page-prasyarat" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <div id="prasyarat-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="prasyarat-content" class="space-y-6 hidden">
+          
+          <!-- Normality Test Kolmogorov-Smirnov -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-gray-800 dark:text-white mb-2">1. Uji Normalitas (One-Sample Kolmogorov-Smirnov Test)</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-5">Menguji apakah residual model regresi linear berganda memiliki persebaran data yang normal.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+              <div id="normality-result-card" class="p-5 rounded-xl border bg-gray-50 dark:bg-gray-850/40">
+                <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Hasil Kolmogorov-Smirnov</h4>
+                <div class="mt-4 space-y-2">
+                  <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 pb-1 text-sm">
+                    <span class="text-gray-500">K-S Statistic (D)</span>
+                    <span id="norm-d-stat" class="font-mono font-bold text-gray-800 dark:text-white">0</span>
+                  </div>
+                  <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 pb-1 text-sm">
+                    <span class="text-gray-500">Asymp. Sig (p-value)</span>
+                    <span id="norm-p-val" class="font-mono font-bold text-gray-800 dark:text-white">0</span>
+                  </div>
+                </div>
+                <div id="norm-status" class="text-sm font-bold mt-3"></div>
+              </div>
+              
+              <div class="lg:col-span-2 space-y-2">
+                <h4 class="text-sm font-bold text-gray-800 dark:text-white">Kesimpulan Hasil Uji:</h4>
+                <p id="norm-interpretation" class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linearity Test ANOVA -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-6">
+            <div>
+              <h3 class="text-base font-bold text-gray-800 dark:text-white">2. Uji Linearitas (ANOVA Test for Linearity)</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Menguji apakah terdapat hubungan yang linear antara variabel bebas dengan variabel terikat.</p>
+            </div>
+
+            <!-- Linearity 1: X1 -> Y -->
+            <div class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 space-y-4 bg-gray-50/20">
+              <h4 id="lbl-prereq-x1-y" class="text-sm font-bold text-gray-800 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2"></h4>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Table -->
+                <div class="lg:col-span-2 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                  <table class="w-full border-collapse">
+                    <thead>
+                      <tr class="bg-gray-100 dark:bg-gray-800 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-200 dark:border-gray-700">
+                        <th class="px-4 py-2 text-left">ANOVA Source</th>
+                        <th class="px-4 py-2 text-center">Sum of Sq (SS)</th>
+                        <th class="px-4 py-2 text-center">df</th>
+                        <th class="px-4 py-2 text-center">Mean Sq (MS)</th>
+                        <th class="px-4 py-2 text-center">F</th>
+                        <th class="px-4 py-2 text-center">Sig.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="anova-table-x1-body" class="divide-y divide-gray-100 dark:divide-gray-800 font-mono"></tbody>
+                  </table>
+                </div>
+                <!-- Interpretasi -->
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-gray-400 uppercase">Status & Kesimpulan</div>
+                  <div id="linearity-status-x1"></div>
+                  <p id="linearity-interpretation-x1" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Linearity 2: X2 -> Y -->
+            <div class="p-5 rounded-2xl border border-gray-200 dark:border-gray-800 space-y-4 bg-gray-50/20">
+              <h4 id="lbl-prereq-x2-y" class="text-sm font-bold text-gray-800 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2"></h4>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Table -->
+                <div class="lg:col-span-2 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                  <table class="w-full border-collapse">
+                    <thead>
+                      <tr class="bg-gray-100 dark:bg-gray-800 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-200 dark:border-gray-700">
+                        <th class="px-4 py-2 text-left">ANOVA Source</th>
+                        <th class="px-4 py-2 text-center">Sum of Sq (SS)</th>
+                        <th class="px-4 py-2 text-center">df</th>
+                        <th class="px-4 py-2 text-center">Mean Sq (MS)</th>
+                        <th class="px-4 py-2 text-center">F</th>
+                        <th class="px-4 py-2 text-center">Sig.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="anova-table-x2-body" class="divide-y divide-gray-100 dark:divide-gray-800 font-mono"></tbody>
+                  </table>
+                </div>
+                <!-- Interpretasi -->
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-gray-400 uppercase">Status & Kesimpulan</div>
+                  <div id="linearity-status-x2"></div>
+                  <p id="linearity-interpretation-x2" class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 6: REGRESSION AND HYPOTHESES -->
+      <section id="page-hypothesis" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <div id="hypothesis-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="hypothesis-content" class="space-y-6 hidden">
+          
+          <!-- Pearson Correlation Matrix -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-gray-800 dark:text-white mb-2">1. Matriks Korelasi Pearson (Hubungan Antar Variabel)</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Mengukur kekuatan dan arah hubungan linear antara pasangan variabel penelitian.</p>
+            <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-800">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 dark:bg-gray-800/60 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-b border-gray-100 dark:border-gray-800">
+                    <th class="px-6 py-3.5 text-left">Pasangan Variabel</th>
+                    <th class="px-6 py-3.5 text-center">Koefisien Korelasi (r)</th>
+                    <th class="px-6 py-3.5 text-center">t-Hitung</th>
+                    <th class="px-6 py-3.5 text-center">Sig. (2-tailed)</th>
+                    <th class="px-6 py-3.5 text-center">Kesimpulan</th>
+                    <th class="px-6 py-3.5 text-left">Arah & Kekuatan Hubungan</th>
+                  </tr>
+                </thead>
+                <tbody id="correlation-table-body" class="divide-y divide-gray-100 dark:divide-gray-800">
+                  <!-- Correlation rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Multiple Linear Regression -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm space-y-6">
+            <div>
+              <h3 id="lbl-reg-title" class="text-base font-bold text-gray-800 dark:text-white mb-1"></h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Pengaruh kecerdasan emosional dan empati secara bersama-sama terhadap forgiveness.</p>
+            </div>
+
+            <!-- Model Summary cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                <span class="text-[10px] font-bold text-gray-400 uppercase block">Koefisien R</span>
+                <span id="reg-r" class="text-xl font-bold font-mono text-blue-500 mt-1 block">-</span>
+              </div>
+              <div class="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                <span class="text-[10px] font-bold text-gray-400 uppercase block">R Square (R²)</span>
+                <span id="reg-r-square" class="text-xl font-bold font-mono text-indigo-500 mt-1 block">-</span>
+              </div>
+              <div class="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                <span class="text-[10px] font-bold text-gray-400 uppercase block">Adjusted R²</span>
+                <span id="reg-adj-r-square" class="text-xl font-bold font-mono text-purple-500 mt-1 block">-</span>
+              </div>
+              <div class="p-4 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                <span class="text-[10px] font-bold text-gray-400 uppercase block">Std. Error Estimate</span>
+                <span id="reg-se-estimate" class="text-xl font-bold font-mono text-emerald-500 mt-1 block">-</span>
+              </div>
+            </div>
+
+            <!-- Regression ANOVA (Uji F) -->
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Tabel ANOVA Kelayakan Model (Uji F Simultan)</h4>
+              <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-800">
+                <table class="w-full border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 dark:bg-gray-800/60 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-100 dark:border-gray-800">
+                      <th class="px-6 py-2.5 text-left">Model</th>
+                      <th class="px-6 py-2.5 text-center">Sum of Squares</th>
+                      <th class="px-6 py-2.5 text-center">df</th>
+                      <th class="px-6 py-2.5 text-center">Mean Square</th>
+                      <th class="px-6 py-2.5 text-center">F</th>
+                      <th class="px-6 py-2.5 text-center">Sig.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reg-anova-tbody" class="divide-y divide-gray-100 dark:divide-gray-800 font-mono text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Regression Coefficients (Uji t) -->
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Koefisien Regresi Parsial (Uji t)</h4>
+              <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-800">
+                <table class="w-full border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 dark:bg-gray-800/60 text-[10px] uppercase font-bold text-gray-500 border-b border-gray-100 dark:border-gray-800">
+                      <th class="px-6 py-2.5 text-left">Model Variabel</th>
+                      <th class="px-6 py-2.5 text-center">Koefisien B (Unstd)</th>
+                      <th class="px-6 py-2.5 text-center">Std. Error</th>
+                      <th class="px-6 py-2.5 text-center">Beta (Std)</th>
+                      <th class="px-6 py-2.5 text-center">t-hitung</th>
+                      <th class="px-6 py-2.5 text-center">Sig. p-value</th>
+                      <th class="px-6 py-2.5 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reg-coef-tbody" class="divide-y divide-gray-100 dark:divide-gray-800 font-mono text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Interpretation & Formula -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4 border-t border-gray-100 dark:border-gray-800">
+              <div class="lg:col-span-2 space-y-3">
+                <h4 class="text-sm font-bold text-gray-800 dark:text-white">Kesimpulan Hasil Uji Hipotesis (Bab 4 Skripsi):</h4>
+                <div id="reg-interpretation-text" class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed space-y-2"></div>
+              </div>
+              
+              <div class="p-5 bg-blue-500/5 dark:bg-blue-900/10 border border-blue-500/10 rounded-2xl flex flex-col justify-center text-center">
+                <span class="text-[10px] font-bold text-blue-500 uppercase tracking-wider mb-2">Persamaan Regresi Linear Berganda</span>
+                <div id="reg-formula" class="font-mono font-extrabold text-blue-600 dark:text-blue-400 text-base break-words"></div>
+                <span class="text-[9px] text-gray-400 mt-2 block leading-normal">di mana Y = Variabel Terikat, X1/X2 = Variabel Bebas</span>
+              </div>
+            </div>
+
+            <!-- Scatter plots row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-100 dark:border-gray-800">
+              <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col justify-between h-80">
+                <h5 class="text-xs font-semibold text-center text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Scatter Plot & Trendline X1 terhadap Y</h5>
+                <div class="relative flex-1 min-h-0">
+                  <canvas id="chart-scatter-x1"></canvas>
+                </div>
+              </div>
+              <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-4 flex flex-col justify-between h-80">
+                <h5 class="text-xs font-semibold text-center text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Scatter Plot & Trendline X2 terhadap Y</h5>
+                <div class="relative flex-1 min-h-0">
+                  <canvas id="chart-scatter-x2"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 7: CROSSTABS -->
+      <section id="page-crosstab" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <div id="crosstab-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="crosstab-content" class="space-y-6 hidden">
+          <!-- Cross-tabulation statistics containers -->
+          <div id="crosstab-tables-container" class="space-y-6"></div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm h-80 flex flex-col">
+              <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 text-center">Perbandingan Rata-rata Skor Berdasarkan Jenis Kelamin</h4>
+              <div class="relative flex-1 min-h-0">
+                <canvas id="chart-crosstab-gender"></canvas>
+              </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm h-80 flex flex-col">
+              <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 text-center">Perbandingan Rata-rata Skor Berdasarkan Kelompok Usia</h4>
+              <div class="relative flex-1 min-h-0">
+                <canvas id="chart-crosstab-age"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE 8: EXPORT AND REPORTS -->
+      <section id="page-laporan" class="page-view space-y-6 hidden animate-fade-in">
+        
+        <div id="laporan-warning" class="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl text-center space-y-3">
+          <p class="text-sm text-amber-600 dark:text-amber-400 font-medium">Belum ada data responden untuk dianalisis. Silakan masukkan data kuesioner terlebih dahulu.</p>
+          <button onclick="switchTab('input')" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold">Buka Lembar Kerja</button>
+        </div>
+
+        <div id="laporan-content" class="space-y-6 hidden">
+          
+          <!-- Actions banner -->
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 class="text-base font-bold text-gray-800 dark:text-white">Ekspor Laporan Hasil Penelitian Formal</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Unduh laporan resmi skripsi Bab 4 Anda ke PDF atau data ringkasan ke Excel.</p>
+            </div>
+            
+            <div class="flex flex-wrap gap-3">
+              <button id="btn-export-excel" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl flex items-center transition-all shadow-md shadow-emerald-600/10">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Ekspor ke Excel (.xlsx)
+              </button>
+
+              <button id="btn-download-pdf" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl flex items-center transition-all shadow-md shadow-blue-600/10">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0L8 8m4-4v12" /></svg>
+                Unduh Laporan PDF (.pdf)
+              </button>
+            </div>
+          </div>
+
+          <!-- Academic Paper Print Preview Container -->
+          <div class="bg-gray-100 dark:bg-gray-950 p-4 md:p-8 rounded-2xl flex justify-center border border-gray-200 dark:border-gray-800">
+            <!-- Simulated A4 Sheet -->
+            <div id="report-paper-preview" class="w-full max-w-[800px] bg-white text-black p-10 md:p-14 shadow-lg border border-gray-300 rounded font-serif text-[12pt] leading-relaxed select-text min-h-[1000px]">
+              <!-- Generated Report HTML will sit here -->
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Main JavaScript Links -->
+  <script src="js/statistics.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

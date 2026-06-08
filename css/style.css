@@ -1,0 +1,248 @@
+/* Google Fonts - Inter & Outfit */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Premium radial backgrounds matching the lavender-pink-indigo logo */
+html.dark body {
+  background-color: #070913 !important;
+  background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%) !important;
+}
+
+html:not(.dark) body {
+  background-color: #f8fafc !important;
+  background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 50%),
+                    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.04) 0px, transparent 50%) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Sidebar and Header overrides in dark mode for extra premium look */
+.dark aside {
+  background-color: rgba(10, 12, 26, 0.95) !important;
+  border-right-color: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: blur(10px);
+}
+
+.dark header {
+  background-color: rgba(8, 10, 20, 0.8) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Cards customization */
+.dark .bg-white {
+  background-color: rgba(16, 20, 38, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dark .bg-white:hover {
+  border-color: rgba(99, 102, 241, 0.2) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), 0 0 15px rgba(99, 102, 241, 0.02);
+}
+
+/* Table grid borders and custom scrolls */
+.dark td, .dark th {
+  border-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark tr:hover td {
+  background-color: rgba(99, 102, 241, 0.03) !important;
+}
+
+.dark .sticky {
+  background-color: #0b0d19 !important;
+}
+
+.dark select, .dark input[type="text"], .dark input[type="number"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.dark select:focus, .dark input[type="text"]:focus, .dark input[type="number"]:focus {
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  background-color: rgba(99, 102, 241, 0.05) !important;
+}
+
+.dark .border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark .border-gray-800 {
+  border-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Glassmorphism utility classes */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dark .glass {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: rgba(31, 41, 55, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.8);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(75, 85, 99, 0.8);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Grid Spreadsheet Input styling */
+.data-table-input {
+  transition: all 0.15s ease;
+}
+
+.data-table-input:focus {
+  background-color: rgba(59, 130, 246, 0.1);
+  box-shadow: inset 0 0 0 2px rgba(59, 130, 246, 0.5);
+  outline: none;
+}
+
+.dark .data-table-input:focus {
+  background-color: rgba(59, 130, 246, 0.2);
+  box-shadow: inset 0 0 0 2px rgba(96, 165, 250, 0.5);
+}
+
+/* Academic Formatting Classes (used for screen preview and print/PDF) */
+.academic-title {
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: bold !important;
+  font-size: 14pt !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  margin-bottom: 24px !important;
+  line-height: 1.6 !important;
+  color: black !important;
+}
+
+.academic-subtitle {
+  font-family: "Times New Roman", Times, serif !important;
+  font-weight: bold !important;
+  font-size: 12pt !important;
+  text-align: left !important;
+  margin-top: 25px !important;
+  margin-bottom: 12px !important;
+  border-bottom: 1px solid #000 !important;
+  padding-bottom: 4px !important;
+  color: black !important;
+}
+
+.academic-paragraph {
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 12pt !important;
+  line-height: 1.6 !important;
+  text-align: justify !important;
+  text-indent: 0.5in !important;
+  margin-bottom: 15px !important;
+  color: black !important;
+}
+
+.academic-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin-top: 15px !important;
+  margin-bottom: 20px !important;
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 11pt !important;
+  background-color: white !important;
+  color: black !important;
+}
+
+/* Formal APA style: top border, bottom border, and header bottom border. No vertical borders. */
+.academic-table th, .academic-table td {
+  padding: 8px 10px !important;
+  text-align: center !important;
+  line-height: 1.4 !important;
+  border: none !important;
+  border-top: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+}
+
+.academic-table th {
+  font-weight: bold !important;
+  border-bottom: 2px solid #000 !important;
+}
+
+.academic-table tr:not(:first-child) td {
+  border-top: none !important; /* Remove intermediate borders for data rows in APA style */
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Print Styles for Academic PDF Export */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt !important;
+    font-family: "Times New Roman", Times, serif !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+  
+  /* Prevent charts from splitting across pages */
+  .chart-container-print {
+    page-break-inside: avoid !important;
+    max-height: 300px !important;
+    margin: 20px auto !important;
+  }
+}
